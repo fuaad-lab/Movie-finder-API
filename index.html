@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Movie Finder</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet"
+        href="https://use.fontawesome.com/releases/v6.4.0/css/all.css">
+                <style>
+            :root {
+                --primary: #032541;
+                --secondary: #01b4e4;
+                --dark: #1a1a1a;
+                --light: #f8f9fa;
+                --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                --transition: all 0.3s ease;
+            }
+            *{
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body{
+                font-family: 'segoe ui', Tahoma, Geneva, Verdana, sans-serif;
+                background:  #f5f5f5;;
+                color: var(--dark);
+            }
+            .container{
+                width: 90%;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+            header{
+                background: linear-gradient(to right, var(--primary), var(--secondary));
+                color: white;
+                padding: 1.5rem 0;
+                box-shadow: var(--shadow);
+            }
+            header .container{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .logo{
+                font-size: 1.8rem;
+                font-weight: bold;
+            }
+            .search-container{
+                display: flex;
+                margin: 2rem 0;
+            }
+            #search-input{
+                flex: 1;
+                padding: 12px 15px;
+                border: 2px solid #ddd;
+                border-radius: 5px 0 0 5px;
+                font-size: 1rem;
+            }
+            #search-button{
+                padding: 0 20px;
+                border: none;
+                background: var(--secondary);
+                color: white;
+                font-size: 1rem;
+                border-radius: 0 5px 5px 0;
+                cursor: pointer;
+                transition: var(--transition);
+            }
+            #search-button:hover{
+                background: #0298c3;
+            }
+            .loading{
+                text-align: center;
+                padding: 2rem;
+                display: none;
+            }
+            .spinner{
+                border: 5px solid rgba(0, 0, 0, 0.1);
+                border-top: 5px solid var(--secondary);
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 1rem ;
+            }
+            @keyframes spin{
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            .movie-grid{
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+            .movie-card{
+                background: white;
+                border-radius: 8px;
+                box-shadow: var(--shadow);
+                overflow: hidden;
+                cursor: pointer;
+                transition: var(--transition);
+            }
+            .movie-card:hover{
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+            .movie-poster{
+                width: 100%;
+                position: relative;
+                overflow: hidden;
+            }
+            .movie-poster img{
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: var(--transition);
+            }
+            .movie-card:hover .movie-poster img{
+                transform: scale(1.05);
+            }
+            .movie-rating{
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                background: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 5px 8px;
+                border-radius: 5px;
+                display: flex;
+                font-size: 0.8rem;
+                align-items: center;
+            }
+            .movie-rating i{
+                color: gold;
+                margin-right: 5px;
+            }
+            .movie-info{
+                padding: 1rem;
+            }
+            .movie-title{
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .movie-year{
+                color: #666;
+                font-size: 0.9rem;
+            }
+            .no-results{
+                text-align: center;
+                padding: 3rem;
+                display: none;
+                color: #666;
+            }
+            .modal{
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                z-index: 1000;
+                overflow-y: auto;
+            }
+            .modal-content{
+                background-color: white;
+                margin: 2% auto;
+                padding: 2rem;
+                border-radius: 10px;
+                width: 90%;
+                max-width: 800px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                position: relative;
+            }
+            .close-btn{
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                font-size: 1.5rem;
+                color: #666;
+                cursor: pointer;
+                transition: var(--transition);
+            }
+            .close-btn:hover{
+                color: var(--secondary);
+            }
+            .modal-body{
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .modal-header{
+                display: flex;
+                gap: 1.5rem;
+            }
+            .modal-poster{
+                width: 250px;
+                border-radius: 8px;
+            }
+            .modal-details{
+                flex: 1;
+            }
+            .modal-title{
+                font-size: 1.8rem;
+                margin-bottom: 0.5rem;
+            }
+            .modal-meta{
+                display: flex;
+                gap: 1rem;
+                margin-bottom: 1rem;
+                color: #666;
+            }
+            .modal-rating{
+                display: flex;
+                align-items: center;
+                color: var(--dark);
+            }
+            .modal-rating i{
+                color: gold;
+                margin-right: 5px;
+            }
+            .modal-tagline{
+                font-style: italic;
+                color: #666;
+                margin-bottom: 1rem;
+            }
+            .modal-overview{
+                line-height: 1.6;
+            }
+            .modal-section{
+                margin-top: 1rem;
+            }
+            .modal-section h3{
+                margin-bottom: 0.5rem;
+                color: var(--primary);
+            }
+            @media (max-width: 768px) {
+                .modal-header{
+                    flex-direction: column;
+                }
+            }
+            .modal-poster{
+                width: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="container">
+                <div class="logo">
+                    <i class="fas fa-film"></i> Movie Finder
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Search for a movie...">
+                <button id="search-button" class="fas fa-search">Search</button>
+            </div>
+            <section class="reasults-section">
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>searching for movies...</p>
+                </div>
+                <div id="movie-grid" class="movie-grid"></div>
+                <div id="no-results" class="no-results">
+                    <i class="fas fa-film"></i>
+                    <h3>No movies found</h3>
+                    <p>try a different search</p>
+                </div>
+            </section>
+        </main>
+
+        <div id="movie-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn" id="close-btn">&times;</span>
+                <div id="modal-body" class="modal-body">
+                    
+                </div>
+            </div>
+        </div>
+        
+        <script src="./script.js" ></script>
+    </body>
+</html>
